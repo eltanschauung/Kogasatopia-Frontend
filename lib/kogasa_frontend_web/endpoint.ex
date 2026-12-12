@@ -34,9 +34,11 @@ defmodule KogasaFrontendWeb.Endpoint do
     only: KogasaFrontendWeb.static_paths(),
     raise_on_missing_only: code_reloading?
 
+  # Operator-managed downloads live under the service working directory,
+  # not the transient directory where the release was compiled.
   plug KogasaFrontendWeb.Plugs.SafeStatic,
     at: "/downloadables",
-    from: Path.expand("../../downloadables", __DIR__),
+    from: "downloadables",
     gzip: false
 
   # Code reloading can be explicitly enabled under the
