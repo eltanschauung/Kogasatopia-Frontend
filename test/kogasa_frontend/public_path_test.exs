@@ -88,4 +88,21 @@ defmodule KogasaFrontend.PublicPathTest do
     assert compressed.status == 404
     refute compressed.resp_body == "synthetic private content"
   end
+
+  test "FastDL preserves compressed bytes, HEAD sizes, misses and safe index fallback", %{
+    root: root
+  } do
+    base = "http://fastdl.kogasa.tf/folder/"
+    path = base <> "sample.txt.bz2"
+    assert (Plug.Test.conn(:get, path) |> FastdlHost.call([])).status == 404
+    data = <<66, 90, 104, 0, 255>>
+    File.write!(Path.join(root, "folder/sample.txt.bz2"), data)
+    assert (Plug.Test.conn(:get, path) |> FastdlHost.call([])).resp_body == data
+    head = Plug.Test.conn(:head, path) |> FastdlHost.call([])
+    assert head.status == 200
+    assert head.resp_body == ""
+    assert Plug.Conn.get_resp_header(head, "content-length") == ["5"]
+    File.write!(Path.join(root, "folder/index.htm"), "safe")
+    assert (Plug.Test.conn(:get, base) |> FastdlHost.call([])).resp_body == "safe"
+  end
 end

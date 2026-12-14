@@ -25,16 +25,16 @@ defmodule KogasaFrontendWeb.Plugs.FastdlHost do
   defp serve(conn) do
     request_path = conn.request_path
 
-    with {:ok, resolved} <- FastdlSite.safe_resolve(request_path),
-         {:ok, picked} <- pick_path(resolved) do
-      case picked do
-        {:file, file} ->
-          send_fastdl_file(conn, file)
+    case KogasaFrontend.PublicPath.resolve_info(FastdlSite.docroot(), URI.decode(request_path)) do
+      {:ok, file, %File.Stat{type: :regular, size: size}} ->
+        send_fastdl_file(conn, file, size)
 
-        {:listing, dir} ->
-          send_directory_listing(conn, request_path, dir)
-      end
-    else
+      {:ok, dir, %File.Stat{type: :directory}} ->
+        case existing_index_file(dir) do
+          {file, size} -> send_fastdl_file(conn, file, size)
+          nil -> send_directory_listing(conn, request_path, dir)
+        end
+
       _ ->
         conn
         |> put_no_cache_headers()
@@ -43,42 +43,21 @@ defmodule KogasaFrontendWeb.Plugs.FastdlHost do
     end
   end
 
-  defp pick_path(resolved) do
-    index_file = existing_index_file(resolved)
-
-    cond do
-      File.regular?(resolved) ->
-        {:ok, {:file, resolved}}
-
-      File.dir?(resolved) and is_binary(index_file) ->
-        {:ok, {:file, index_file}}
-
-      File.dir?(resolved) ->
-        {:ok, {:listing, resolved}}
-
-      true ->
-        :error
-    end
-  end
-
   defp existing_index_file(dir) do
-    Enum.find(
-      [Path.join(dir, "index.html"), Path.join(dir, "index.htm")],
-      fn file ->
-        match?({:ok, _}, KogasaFrontend.PublicPath.resolve(dir, Path.basename(file))) and
-          File.regular?(file)
+    Enum.find_value(["index.html", "index.htm"], fn name ->
+      case KogasaFrontend.PublicPath.resolve_info(dir, name) do
+        {:ok, file, %File.Stat{type: :regular, size: size}} -> {file, size}
+        _ -> nil
       end
-    )
+    end)
   end
 
-  defp send_fastdl_file(conn, file) do
-    {:ok, stat} = File.stat(file)
-
+  defp send_fastdl_file(conn, file, size) do
     conn =
       conn
       |> put_no_cache_headers()
       |> put_resp_content_type(content_type(file))
-      |> put_resp_header("content-length", Integer.to_string(stat.size))
+      |> put_resp_header("content-length", Integer.to_string(size))
       |> maybe_demo_attachment(file)
 
     if conn.method == "HEAD" do
@@ -104,12 +83,12 @@ defmodule KogasaFrontendWeb.Plugs.FastdlHost do
   end
 
   defp send_directory_listing(conn, request_path, dir) do
-    html = render_directory_listing(request_path, dir)
+    html = if conn.method == "HEAD", do: "", else: render_directory_listing(request_path, dir)
 
     conn
     |> put_no_cache_headers()
     |> put_resp_content_type("text/html")
-    |> send_resp(200, if(conn.method == "HEAD", do: "", else: html))
+    |> send_resp(200, html)
     |> halt()
   end
 
