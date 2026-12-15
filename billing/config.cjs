@@ -15,7 +15,7 @@ if (live && read(root + "/activation") !== "enable-kogasa-live")
   throw Error("Live billing disabled");
 const key = live
   ? read(root + "/stripe_key")
-  : read(path.join(process.env.HOME, "stripe_key.txt")).match(
+  : read(process.env.KG_TEST_KEY_FILE || path.join(process.env.HOME, "stripe_key.txt")).match(
       /\bsk_test_[A-Za-z0-9_]+/,
     )[0];
 if (!key.startsWith(live ? "sk_live_" : "sk_test_"))

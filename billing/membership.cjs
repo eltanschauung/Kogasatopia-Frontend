@@ -318,7 +318,7 @@ async function run(steam, op, sku, actor) {
           {},
           {
             idempotencyKey:
-              "account:" +
+              (live ? "account:" : "sandbox-web-v1:") +
               require("node:crypto")
                 .createHash("sha256")
                 .update(steam)

@@ -50,5 +50,25 @@ defmodule MembershipSandboxTest do
     assert page =~ "10,000 Gems"
     assert length(Regex.scan(~r/\/donate\/checkout/, page)) == 5
     refute page =~ "/donate/admin"
+    assert page =~ "Stripe sandbox"
+    assert page =~ "No real charges"
+
+    active =
+      Map.merge(m, %{
+        "tier" => "loodie",
+        "status" => "active",
+        "portal" => true,
+        "rewards" => [%{"gems" => 1000, "sent" => 0}]
+      })
+
+    dashboard =
+      MembershipHTML.index(%{steam: id, member: active, returned: true})
+      |> Phoenix.HTML.Safe.to_iodata()
+      |> IO.iodata_to_binary()
+
+    assert dashboard =~ "Sandbox only"
+    assert dashboard =~ "/donate/cancel"
+    refute dashboard =~ "Queued"
+    assert length(Regex.scan(~r/\/donate\/checkout/, dashboard)) == 2
   end
 end

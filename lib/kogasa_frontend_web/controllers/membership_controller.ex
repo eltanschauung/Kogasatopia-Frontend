@@ -10,8 +10,14 @@ defmodule KogasaFrontendWeb.MembershipController do
       |> put_resp_header("referrer-policy", "no-referrer")
 
     case SteamSession.steamid(get_session(conn)) do
-      nil -> conn |> redirect(to: "/stats/login.php?return=%2Fdonate") |> halt()
-      id -> assign(conn, :steam, id)
+      nil when conn.method == "GET" and conn.query_string == "login=cancelled" ->
+        conn |> redirect(to: "/") |> halt()
+
+      nil ->
+        conn |> redirect(to: "/stats/login.php?return=%2Fdonate") |> halt()
+
+      id ->
+        assign(conn, :steam, id)
     end
   end
 
