@@ -1,0 +1,14 @@
+[Unit]
+Description=Kogasatopia membership worker
+After=network-online.target
+[Service]
+Type=simple
+WorkingDirectory=%h/stripe-work/site/billing
+ExecStart=/usr/bin/node server.cjs
+Restart=on-failure
+RestartSec=10
+UMask=0077
+NoNewPrivileges=true
+LimitCORE=0
+[Install]
+WantedBy=default.target

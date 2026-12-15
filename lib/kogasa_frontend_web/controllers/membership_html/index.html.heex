@@ -1,0 +1,101 @@
+<style>
+  #support{max-width:960px;margin:auto;padding:5vw 22px;color:#edf1ff;font:16px/1.55 system-ui}
+  body:has(#support){background:radial-gradient(ellipse at top left,#342753,#111225 65%);min-height:100vh;margin:0}
+  #support a{color:#bcb6ff} #support h1{font-size:clamp(2rem,5vw,3.6rem);line-height:1.1;letter-spacing:-.045em}
+  #support h2{margin:2rem 0 .7rem} #support h3{margin:0;font-size:1.12rem}
+  #support section,#support article{border:1px solid #514b75;background:#201f3b;border-radius:18px;padding:22px}
+  #support .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:14px}
+  #support article{display:flex;flex-direction:column;justify-content:space-between}
+  #support strong{font-size:2rem;color:#79e5da} #support small{color:#ccc5e5}
+  #support button,#support input{border:0;padding:12px 16px;border-radius:10px;font:inherit;margin:4px 0}
+  #support button{background:#bfb3ff;color:#17142b;font-weight:700;cursor:pointer}
+  #support button:hover{background:#ded6ff} #support article button{width:100%}
+</style>
+<main id="support">
+  <a href="/">← Kogasatopia</a>
+  <h1>Keep the servers running</h1>
+  <p :if={!@member["live"]}>
+    Stripe sandbox · Test payments only. No live charges or in-game rewards.
+  </p>
+  <section>
+    <h3>My membership</h3>
+    <small>SteamID64 {@steam}</small>
+    <p :if={@returned}>
+      Checking payment with Stripe. Refresh this page in a moment if your status hasn't updated.
+    </p>
+    <p>
+      {if @member["tier"], do: hd(@member["plans"][@member["tier"]]), else: "No monthly plan"} · {String.replace(
+        @member["status"],
+        "_",
+        " "
+      )}
+    </p>
+    <p :if={@member["until"] > 0}>
+      {if @member["ending"], do: "Ends", else: "Current period ends"} {Calendar.strftime(
+        DateTime.from_unix!(@member["until"]),
+        "%d %b %Y UTC"
+      )}
+    </p>
+    <p :if={@member["suspended"]}>
+      Benefits suspended. Billing continues until you cancel through Stripe.
+    </p>
+    <p :if={@member["status"] in ~w(unpaid incomplete past_due payment_pending paused)}>
+      Benefits are on hold. Check your payment method in Stripe.
+    </p>
+    <.form :if={@member["tier"] && !@member["ending"]} for={%{}} action="/donate/cancel">
+      <button>Cancel at period end ↗</button>
+    </.form>
+    <.form :if={@member["portal"]} for={%{}} action="/donate/portal">
+      <button>Manage billing ↗</button>
+    </.form>
+    <p :for={reward <- @member["rewards"]}>
+      {reward["gems"]} Gems · {if reward["sent"] == 1, do: "Mailed", else: "Queued"}
+    </p>
+  </section>
+  <div :for={
+    {title, keys} <- [
+      {"Monthly membership", ~w(loodie daniel nigel)},
+      {"One-time donation", ~w(small large)}
+    ]
+  }>
+    <h2>{title}</h2>
+    <div class="cards">
+      <article :for={sku <- keys}>
+        <% [name, cents, monthly] = @member["plans"][sku] %>
+        <h3>{name}</h3>
+        <p :if={monthly}>{div(cents, 1000)},000 Gems per paid month</p>
+        <p><strong>${div(cents, 100)}</strong> USD {if monthly, do: "/ month", else: "once"}</p>
+        <.form
+          :if={!@member["suspended"] && (!monthly || !@member["tier"])}
+          for={%{}}
+          action="/donate/checkout"
+        >
+          <input type="hidden" name="sku" value={sku} /><button>{if monthly,
+            do: "Join",
+            else: "Donate"} for ${div(cents, 100)} ↗</button>
+        </.form>
+      </article>
+    </div>
+    <p :if={title == "Monthly membership"}>
+      Monthly plans renew automatically until canceled. Cancel through Stripe to end at the close of the billing period.
+    </p>
+  </div>
+  <p>
+    Each successful payment includes a Gem attachment delivered to your Steam account through in-game mail. Stripe handles your payment details.
+  </p>
+  <section :if={@member["admin"]}>
+    <h3>Membership administration</h3>
+    <.form for={%{}} action="/donate/admin">
+      <input
+        required
+        name="target"
+        pattern="[0-9]{17}"
+        placeholder="SteamID64"
+        aria-label="SteamID64"
+      />
+      <button :for={op <- ~w(refresh suspend restore)} name="action" value={op}>{String.capitalize(
+        op
+      )}</button>
+    </.form>
+  </section>
+</main>

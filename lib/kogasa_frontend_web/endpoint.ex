@@ -59,6 +59,7 @@ defmodule KogasaFrontendWeb.Endpoint do
   plug KogasaFrontendWeb.Plugs.EnforceHttps
   plug KogasaFrontendWeb.Plugs.FastdlHost
 
+  plug KogasaFrontendWeb.StripeHook
   plug Plug.Parsers,
     parsers: [:urlencoded, :multipart, :json],
     pass: ["*/*"],

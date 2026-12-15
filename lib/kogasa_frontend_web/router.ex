@@ -31,6 +31,12 @@ defmodule KogasaFrontendWeb.Router do
     pipe_through :browser
 
     get "/", LegacyController, :home
+    get "/donate", MembershipController, :index
+    get "/subscribe", MembershipController, :index
+    post "/donate/checkout", MembershipController, :checkout
+    post "/donate/portal", MembershipController, :portal
+    post "/donate/cancel", MembershipController, :cancel
+    post "/donate/admin", MembershipController, :admin
     get "/index.php", LegacyController, :home
     get "/index.html", LegacyController, :home
     get "/manual", LegacyController, :manual

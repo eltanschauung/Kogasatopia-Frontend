@@ -1,0 +1,54 @@
+# Run with mix run --no-start test/membership_sandbox.exs
+Application.ensure_all_started(:req)
+Application.ensure_all_started(:phoenix)
+ExUnit.start()
+
+defmodule MembershipSandboxTest do
+  use ExUnit.Case
+  import Plug.Test
+  alias KogasaFrontendWeb.{MembershipController, MembershipHTML, StripeHook}
+
+  test "both routes use the validated Steam session" do
+    for path <- ["/subscribe", "/donate"] do
+      %{plug: MembershipController} =
+        Phoenix.Router.route_info(KogasaFrontendWeb.Router, "GET", path, "kogasa.tf")
+
+      conn =
+        conn(:get, path)
+        |> init_test_session(%{"steamid" => "76561190000000005"})
+        |> Plug.Conn.fetch_query_params()
+        |> MembershipController.call(:index)
+
+      assert conn.status == 302
+      assert Plug.Conn.get_resp_header(conn, "location") == ["/stats/login.php?return=%2Fdonate"]
+    end
+  end
+
+  test "missing or forged signature rejected" do
+    c = conn(:post, "/donate/stripe", "{}")
+    assert StripeHook.call(c, []).status == 400
+
+    assert StripeHook.call(Plug.Conn.put_req_header(c, "stripe-signature", "bad"), []).status ==
+             400
+  end
+
+  test "render isolated dashboard with CSRF protection" do
+    id = "76561190000000006"
+    {:ok, m} = KogasaFrontend.Billing.member(id, "view")
+
+    page =
+      MembershipHTML.index(%{steam: id, member: m, returned: false})
+      |> Phoenix.HTML.Safe.to_iodata()
+      |> IO.iodata_to_binary()
+
+    assert page =~ "Loodie"
+
+    for amount <- ["1,000", "2,000", "4,000"],
+        do: assert(page =~ amount <> " Gems per paid month")
+
+    assert page =~ "_csrf_token"
+    assert page =~ "10,000 Gems"
+    assert length(Regex.scan(~r/\/donate\/checkout/, page)) == 5
+    refute page =~ "/donate/admin"
+  end
+end
