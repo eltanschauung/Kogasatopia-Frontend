@@ -3,8 +3,6 @@ defmodule KogasaFrontend.LegacySite do
 
   alias KogasaFrontend.LegacyPaths
 
-  @homepage_fragments_root Path.expand("../../priv/legacy_site/home/includes", __DIR__)
-  @blog_fragment Path.join(@homepage_fragments_root, "blog.html")
   @homepage_preload_images [
     "/background_lumberyard.png",
     "/main_panel.png",
@@ -23,7 +21,8 @@ defmodule KogasaFrontend.LegacySite do
   @homepage_preload_documents ["/favicon.ico"]
 
   def docroot, do: LegacyPaths.static_root()
-  def homepage_fragments_root, do: @homepage_fragments_root
+  def homepage_fragments_root,
+    do: Application.app_dir(:kogasa_frontend, "priv/legacy_site/home/includes")
 
   def homepage_preload_images do
     (@homepage_preload_images ++ blog_image_paths())
@@ -50,7 +49,7 @@ defmodule KogasaFrontend.LegacySite do
   end
 
   defp blog_image_paths do
-    case File.read(@blog_fragment) do
+    case File.read(Path.join(homepage_fragments_root(), "blog.html")) do
       {:ok, html} ->
         Regex.scan(
           ~r/<img[^>]*\bclass="[^"]*\bblog_image\b[^"]*"[^>]*\bsrc="([^"]+\.(?:png|jpe?g|gif|webp|svg))"/i,

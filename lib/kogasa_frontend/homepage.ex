@@ -3,7 +3,6 @@ defmodule KogasaFrontend.Homepage do
 
   alias KogasaFrontend.LegacySite
 
-  @fragments_root LegacySite.homepage_fragments_root()
   @site_title "Kogasatopia"
   @site_description "Kogasatopia is a TF2 server focused on being the best place to play. We have new weapons, weapon nerf reverts, buffs for bad weapons and the best maps possible for good gameplay and fun."
 
@@ -138,7 +137,7 @@ defmodule KogasaFrontend.Homepage do
   end
 
   defp read_fragment!(name) do
-    @fragments_root
+    LegacySite.homepage_fragments_root()
     |> Path.join(name)
     |> File.read!()
   end
