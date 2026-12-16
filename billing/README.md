@@ -51,8 +51,15 @@ plugin intentionally ignores the sandbox queue.
   node setup.cjs to create live prices and portal configuration. Use the correct
   worker WorkingDirectory and KG_LIVE_DIR in the service. Keep all secret values
   out of unit files. Point Phoenix KG_BILLING_SOCKET at the live members.sock.
-  Install the compiled membership.smx alongside server_mail and points_store
-  on the game servers. Deploy Phoenix only when its matching worker is ready.
+  Install membership.smx (1.1 or later) alongside server_mail and points_store
+  with the matching votemenu, permamute, nativevotes_mapchooser and
+  nativevotes_rockthevote builds on each game server between maps. Build
+  all four with Kogasatopia's scripting/include/membership_votes.inc.
+  The game polls live memberships every 20 seconds. Loodie and Daniel grant
+  subscriber1 (2×) and Nigel & Onyx grants subscriber2 (3×) for votes only.
+  Use the higher of the manual and subscriber weights. Blacklists take priority.
+  Sandbox purchases and one-time payments grant no vote weight.
+  Deploy Phoenix only when its matching worker is ready.
 * Monitor kg_events.done, kg_members.refreshed, pending kg_rewards.mail_id and
   Stripe delivery failures. The worker polls every ten seconds, checks accounts
   after 15 minutes and serializes changes per Steam account. Reconcile failed

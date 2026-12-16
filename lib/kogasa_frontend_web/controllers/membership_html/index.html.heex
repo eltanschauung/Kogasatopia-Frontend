@@ -139,6 +139,7 @@
                 <div>
                   <h3>{name}</h3>
                   <p :if={monthly}>{div(cents, 1000)},000 Gems per paid month</p>
+                  <p :if={monthly}>{if sku == "nigel", do: "subscriber2 · 3× vote weight", else: "subscriber1 · 2× vote weight"}</p>
                 </div>
                 <div class="price">
                   ${div(cents, 100)} <small>{if monthly, do: "/ month", else: "once"}</small>
@@ -165,7 +166,7 @@
         </div>
       </div>
       <footer>
-        Powered by <a href="https://stripe.com/" rel="noreferrer">Stripe</a>. Payments are linked to your Steam account. Administrators do not receive your Steam password or full card number.<br />
+        Powered by <a href="https://stripe.com/" rel="noreferrer">Stripe</a>. Payments are linked to your Steam ID. The membership page keeps administrators’ and players’ payment details private from one another.<br />
         Payment information is held by Stripe. Currency is US$.
       </footer>
     </main>
