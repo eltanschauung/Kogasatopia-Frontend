@@ -27,7 +27,9 @@ defmodule KogasaFrontendWeb.MembershipController do
 
     case Billing.member(id, "view") do
       {:ok, m} ->
-        render(conn, :index,
+        conn
+        |> put_root_layout(false)
+        |> render(:index,
           page_title: "Support Kogasatopia",
           member: m,
           returned: params["checkout"] == "complete"
