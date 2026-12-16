@@ -139,7 +139,7 @@
                 <div>
                   <h3>{name}</h3>
                   <p :if={monthly}>{div(cents, 1000)},000 Gems per paid month</p>
-                  <p :if={monthly}>{if sku == "nigel", do: "subscriber2 · 3× vote weight", else: "subscriber1 · 2× vote weight"}</p>
+                  <p :if={monthly}>{if sku == "nigel", do: "+2 vote weight", else: "+1 vote weight"}</p>
                 </div>
                 <div class="price">
                   ${div(cents, 100)} <small>{if monthly, do: "/ month", else: "once"}</small>
