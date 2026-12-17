@@ -22,6 +22,20 @@ defmodule KogasaFrontendWeb.MembershipController do
     end
   end
 
+  defp steam_avatar(id) do
+    profiles = KogasaFrontend.Chat.SteamProfiles.fetch_many([id])
+
+    case get_in(profiles, [id, "avatarfull"]) do
+      "https://" <> _ = url -> url
+      "/stats/cache/" <> _ = url -> url
+      _ -> nil
+    end
+  rescue
+    _ -> nil
+  catch
+    :exit, _ -> nil
+  end
+
   def index(conn, params) do
     id = conn.assigns.steam
 
@@ -32,6 +46,7 @@ defmodule KogasaFrontendWeb.MembershipController do
         |> render(:index,
           page_title: "Support Kogasatopia",
           member: m,
+          steam_avatar: steam_avatar(id),
           returned: params["checkout"] == "complete"
         )
 

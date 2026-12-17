@@ -26,6 +26,9 @@
       article h3 { color:#ffd700; font-size:1.15rem; }
       article p { margin-top:.25rem; color:var(--muted); }
       .price { text-align:right; font-size:1.45rem; }
+      .profile { display:flex; align-items:center; gap:.65rem; }
+      .profile div { min-width:0; display:grid; gap:.3rem; }
+      .price img,.profile img { width:64px; height:64px; object-fit:cover; border-radius:6px; }
       .price small { font:400 .95rem 'TF2 Secondary',sans-serif; color:var(--muted); }
       button { display:block; width:100%; padding:.6rem .35rem; color:var(--text); background:var(--slot); border:1px solid #0e0d0b; border-radius:6px; cursor:pointer; font-size:1.05rem; }
       button:hover,button:focus-visible { color:white; background:#a44d2d; border-color:var(--accent); }
@@ -78,8 +81,13 @@
       <div class="content">
         <aside class="account">
           <section class="filters">
-            <h2>My membership</h2>
-            <small>SteamID64 {@steam}</small>
+            <div class="profile">
+              <img src={assigns[:steam_avatar] || "/stats/assets/whaley-avatar.jpg"} alt="Steam avatar" width="64" height="64" referrerpolicy="no-referrer" />
+              <div>
+                <h2>My membership</h2>
+                <small>SteamID64 {@steam}</small>
+              </div>
+            </div>
             <p :if={@returned} role="status">
               Checking payment with Stripe. Refresh in a moment if your status hasn't updated.
             </p>
