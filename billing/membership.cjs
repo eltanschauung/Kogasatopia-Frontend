@@ -56,12 +56,13 @@ async function checkout(q, m, o) {
   );
   return session;
 }
-async function reward(q, steam, id, gems) {
+async function reward(q, steam, id, gems, firstInvoice = false) {
   await q(
-    "INSERT INTO kg_rewards(steam,source_id,gems) VALUES(?,?,?) ON DUPLICATE KEY UPDATE source_id=source_id",
+    "INSERT INTO kg_rewards(steam,source_id,gems,first_invoice) VALUES(?,?,?,?) ON DUPLICATE KEY UPDATE source_id=source_id",
     steam,
     id,
     gems,
+    firstInvoice,
   );
 }
 // Read settled invoices independently of event ordering and the current subscription
@@ -114,7 +115,7 @@ async function invoiceRewards(q, m, o) {
       !pi.latest_charge.amount_refunded &&
       !pi.latest_charge.disputed
     )
-      await reward(q, m.steam, inv.id, amount);
+      await reward(q, m.steam, inv.id, amount, inv.billing_reason === "subscription_create");
   }
 }
 async function refresh(q, m) {
