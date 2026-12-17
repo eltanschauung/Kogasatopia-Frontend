@@ -15,8 +15,8 @@ test("invalid inputs and unauthorized admin", async () => {
 });
 test("parallel checkout, change tier, portal, expired order, admin", async () => {
   const [x, y] = await Promise.all([
-    run(steam, "buy", "daniel"),
-    run(steam, "buy", "daniel"),
+    run(steam, "buy", "daniel10"),
+    run(steam, "buy", "daniel10"),
   ]);
   assert.equal(x.url === y.url, true);
   const z = await run(steam, "buy", "nigel");

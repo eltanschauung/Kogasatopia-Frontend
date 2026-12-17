@@ -13,7 +13,7 @@ async function cycle() {
     payment_method: "pm_card_visa",
     invoice_settings: { default_payment_method: "pm_card_visa" },
   });
-  const price = JSON.parse(read(root + "/catalog.json")).prices.loodie;
+  const price = JSON.parse(read(root + "/catalog.json")).prices.loodie20;
   const sub = await stripe.subscriptions.create({
     customer: cus.id,
     items: [{ price }],
@@ -24,7 +24,7 @@ async function cycle() {
     cus.id,
   ]);
   await db.execute(
-    "INSERT INTO kg_orders(id,steam,sku,created,state,session_id,subscription_id) VALUES(?,?,'loodie',?,'tracking',?,?)",
+    "INSERT INTO kg_orders(id,steam,sku,created,state,session_id,subscription_id) VALUES(?,?,'loodie20',?,'tracking',?,?)",
     [id, steam, ts, clock.id, sub.id],
   );
   async function verify(status, n) {
@@ -33,7 +33,7 @@ async function cycle() {
     console.log("Cycle", view.status);
     assert.equal(view.status, status);
     assert.equal(view.rewards.length, n);
-    assert.ok(view.rewards.every((r) => r.gems === 1000));
+    assert.ok(view.rewards.every((r) => r.gems === 2000));
   }
   await verify("active", 1);
   const fail = await stripe.paymentMethods.attach(

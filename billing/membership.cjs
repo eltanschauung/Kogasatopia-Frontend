@@ -237,6 +237,7 @@ async function run(steam, op, sku, actor) {
       );
       check(recent.n < 15);
       check(typeof sku === "string" && Object.hasOwn(plans, sku));
+      check(sku !== "loodie" && sku !== "daniel");
       await q(
         "INSERT INTO kg_members(steam) VALUES(?) ON DUPLICATE KEY UPDATE steam=steam",
         steam,

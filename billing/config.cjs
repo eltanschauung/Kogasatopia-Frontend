@@ -39,6 +39,9 @@ const db = require("mysql2/promise").createPool({
   queueLimit: 50,
 });
 const plans = {
+  daniel10: ["The Daniel Plan", 1000, true],
+  loodie20: ["The Loodie Patriot Plan", 2000, true],
+  // Legacy SKUs remain available for outstanding sessions and invoice reconciliation.
   loodie: ["The Loodie Plan", 1000, true],
   daniel: ["The Daniel Plan", 2000, true],
   nigel: ["The Nigel & Onyx Plan", 4000, true],

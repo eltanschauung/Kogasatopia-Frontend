@@ -54,7 +54,7 @@ defmodule KogasaFrontendWeb.MembershipController do
     end
   end
 
-  def checkout(conn, %{"sku" => sku}) when sku in ~w(loodie daniel nigel small large),
+  def checkout(conn, %{"sku" => sku}) when sku in ~w(daniel10 loodie20 nigel small large),
     do: go(conn, "buy", %{sku: sku})
 
   def checkout(conn, _), do: send_resp(conn, 400, "Unknown plan")
