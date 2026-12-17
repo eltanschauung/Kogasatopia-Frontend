@@ -49,6 +49,7 @@
     </style>
   </head>
   <body>
+    <% currency_title = System.get_env("CURRENCY_TITLE", "Gems") %>
     <nav class="weapons-nav"><a class="home-btn" href="/">Return Home</a></nav>
     <main class="page">
       <header class="header">
@@ -99,7 +100,7 @@
               <button>Cancel at period end</button>
             </.form>
             <p :for={reward <- @member["rewards"]}>
-              {reward["gems"]} Gems · {cond do
+              {reward["gems"]} {currency_title} · {cond do
                 !@member["live"] -> "Sandbox only"
                 reward["sent"] == 1 -> "Mailed"
                 true -> "Queued"
@@ -136,9 +137,10 @@
             <div class="plans">
               <article :for={sku <- keys} class={@member["tier"] == sku && "selected"}>
                 <% [name, cents, monthly] = @member["plans"][sku] %>
+                <% name = if monthly, do: name, else: String.replace_suffix(name, " Gems", " " <> currency_title) %>
                 <div>
                   <h3>{name}</h3>
-                  <p :if={monthly}>{div(cents, 1000)},000 Gems per paid month</p>
+                  <p :if={monthly}>{div(cents, 1000)},000 {currency_title} per paid month</p>
                   <p :if={monthly}>{if sku == "nigel", do: "+2 vote weight", else: "+1 vote weight"}</p>
                 </div>
                 <div class="price">
@@ -161,7 +163,7 @@
             </p>
           </section>
           <p :if={@member["live"]} class="note">
-            Collect your Gems through in-game mail after each successful payment.
+            Collect your {currency_title} through in-game mail after each successful payment.
           </p>
         </div>
       </div>
