@@ -34,6 +34,17 @@
       .admin-actions { display:flex; gap:.25rem; flex-wrap:wrap; }
       .admin-actions button { flex:1; font-size:.9rem; }
       footer { margin-top:1.25rem; border-top:1px solid #928674; text-align:center; padding:.8rem .35rem 0; font:12px/1.55 Arial,Helvetica,sans-serif; color:var(--text); }
+      .candy-canes { color:#fff; font-weight:700; white-space:nowrap; text-shadow:none; }
+      @supports (background-clip:text) or (-webkit-background-clip:text) {
+        @media screen and (forced-colors:none) {
+          .candy-canes {
+            background:#fff repeating-linear-gradient(125deg,#fff 0 .24em,#ff464d .24em .44em);
+            -webkit-background-clip:text;
+            background-clip:text;
+            color:transparent;
+          }
+        }
+      }
       footer a { color:var(--accent); }
       @media(max-width:960px) {
         .account { grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr)); }
@@ -50,6 +61,9 @@
   </head>
   <body>
     <% currency_title = System.get_env("CURRENCY_TITLE", "Gems") %>
+    <% currency_label = if currency_title == "Candy Canes",
+      do: Phoenix.HTML.raw(~s(<span class="candy-canes">Candy Canes</span>)),
+      else: currency_title %>
     <nav class="weapons-nav"><a class="home-btn" href="/">Return Home</a></nav>
     <main class="page">
       <header class="header">
@@ -100,7 +114,7 @@
               <button>Cancel at period end</button>
             </.form>
             <p :for={reward <- @member["rewards"]}>
-              {reward["gems"]} {currency_title} · {cond do
+              {reward["gems"]} {currency_label} · {cond do
                 !@member["live"] -> "Sandbox only"
                 reward["sent"] == 1 -> "Mailed"
                 true -> "Queued"
@@ -139,8 +153,8 @@
                 <% [name, cents, monthly] = @member["plans"][sku] %>
                 <% name = if monthly, do: name, else: String.replace_suffix(name, " Gems", " " <> currency_title) %>
                 <div>
-                  <h3>{name}</h3>
-                  <p :if={monthly}>{div(cents, 1000)},000 {currency_title} per paid month</p>
+                  <h3><%= if !monthly && currency_title == "Candy Canes" && String.ends_with?(name, " Candy Canes") do %>{String.replace_suffix(name, " Candy Canes", "")} {currency_label}<% else %>{name}<% end %></h3>
+                  <p :if={monthly}>{div(cents, 1000)},000 {currency_label} per paid month</p>
                   <p :if={monthly}>{if sku == "nigel", do: "+2 vote weight", else: "+1 vote weight"}</p>
                 </div>
                 <div class="price">
@@ -163,7 +177,7 @@
             </p>
           </section>
           <p :if={@member["live"]} class="note">
-            Collect your {currency_title} through in-game mail after each successful payment.
+            Collect your {currency_label} through in-game mail after each successful payment.
           </p>
         </div>
       </div>
