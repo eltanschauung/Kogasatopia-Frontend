@@ -1,7 +1,6 @@
 defmodule KogasaFrontendWeb.MembershipController do
   use KogasaFrontendWeb, :controller
   alias KogasaFrontend.{Billing, SteamSession}
-  plug KogasaFrontendWeb.Plugs.MembershipAccess
   plug :authenticate
 
   defp authenticate(conn, _) do

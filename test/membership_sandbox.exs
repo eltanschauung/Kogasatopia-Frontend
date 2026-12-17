@@ -8,28 +8,13 @@ defmodule MembershipSandboxTest do
   import Plug.Test
   alias KogasaFrontendWeb.{MembershipController, MembershipHTML, StripeHook}
 
-  setup %{tmp_dir: dir} do
-    old = System.get_env("KG_MEMBERSHIP_ALLOW_FILE")
-    path = Path.join(dir, "allowed")
-    File.write!(path, "127.0.0.1")
-    System.put_env("KG_MEMBERSHIP_ALLOW_FILE", path)
-
-    on_exit(fn ->
-      if old,
-        do: System.put_env("KG_MEMBERSHIP_ALLOW_FILE", old),
-        else: System.delete_env("KG_MEMBERSHIP_ALLOW_FILE")
-    end)
-  end
-
-  @moduletag :tmp_dir
-  test "unlisted clients cannot enter membership actions or spoof the peer" do
-    for action <- [:index, :checkout, :portal, :cancel, :admin] do
-      c = conn(:get, "/donate") |> Plug.Conn.put_req_header("x-forwarded-for", "127.0.0.1")
-      assert MembershipController.call(%{c | remote_ip: {127, 0, 0, 2}}, action).status == 403
+  test "all membership actions require Steam authentication from any network" do
+    for action <- [:index, :checkout, :portal, :cancel, :admin], peer <- [{192, 0, 2, 1}, {0, 0, 0, 0, 0, 0, 0, 1}] do
+      c = conn(:get, "/donate") |> init_test_session(%{}) |> Plug.Conn.fetch_query_params()
+      result = MembershipController.call(%{c | remote_ip: peer}, action)
+      assert result.status == 302
+      assert result.halted
     end
-
-    System.delete_env("KG_MEMBERSHIP_ALLOW_FILE")
-    assert MembershipController.call(conn(:get, "/donate"), :index).status == 403
   end
 
   test "both routes use the validated Steam session" do
