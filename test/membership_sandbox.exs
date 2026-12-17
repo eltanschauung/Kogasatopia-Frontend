@@ -68,7 +68,7 @@ defmodule MembershipSandboxTest do
     assert page =~ "Loodie"
 
     for amount <- ["1,000", "2,000", "4,000"],
-        do: assert(page =~ amount <> " Gems per paid month")
+        do: assert(page =~ amount <> " Gems monthly")
 
     assert page =~ "_csrf_token"
     assert page =~ "10,000 Gems"

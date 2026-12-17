@@ -163,7 +163,7 @@
                 <% name = if monthly, do: name, else: String.replace_suffix(name, " Gems", " " <> currency_title) %>
                 <div>
                   <h3><%= if !monthly && currency_title == "Candy Canes" && String.ends_with?(name, " Candy Canes") do %>{String.replace_suffix(name, " Candy Canes", "")} {currency_label}<% else %>{name}<% end %></h3>
-                  <p :if={monthly}>{div(cents, 1000)},000 {currency_label} per paid month</p>
+                  <p :if={monthly}>{div(cents, 1000)},000 {currency_label} monthly</p>
                   <p :if={monthly}>{if sku == "nigel", do: "+2 vote weight", else: "+1 vote weight"}</p>
                 </div>
                 <div class="price">
