@@ -34,16 +34,12 @@
       .admin-actions { display:flex; gap:.25rem; flex-wrap:wrap; }
       .admin-actions button { flex:1; font-size:.9rem; }
       footer { margin-top:1.25rem; border-top:1px solid #928674; text-align:center; padding:.8rem .35rem 0; font:12px/1.55 Arial,Helvetica,sans-serif; color:var(--text); }
-      .candy-canes { color:#fff; font-weight:700; white-space:nowrap; text-shadow:none; }
-      @supports (background-clip:text) or (-webkit-background-clip:text) {
-        @media screen and (forced-colors:none) {
-          .candy-canes {
-            background:#fff repeating-linear-gradient(125deg,#fff 0 .24em,#ff464d .24em .44em);
-            -webkit-background-clip:text;
-            background-clip:text;
-            color:transparent;
-          }
-        }
+      .candy-canes { color:#fff1dc; font-weight:600; white-space:nowrap; text-shadow:none; }
+      article .candy-canes { position:relative; }
+      article .candy-canes::after {
+        content:""; position:absolute; left:0; right:0; bottom:-.14em;
+        height:2px; border-radius:1px; opacity:.85;
+        background:repeating-linear-gradient(120deg,#df6260 0 5px,#fff1dc 5px 9px);
       }
       footer a { color:var(--accent); }
       @media(max-width:960px) {
