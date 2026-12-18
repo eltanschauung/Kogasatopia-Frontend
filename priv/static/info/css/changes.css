@@ -429,13 +429,13 @@ html.weapons-hats-ingame .btn-icon {
   --iris: #95edaa;
   --glint: #e0ffca;
   --rim: #53cc94;
-  --halo: #51d59938;
+  --halo: #51d5991c;
 }
 :is(.plans h3, .account .current) .onyx {
   --iris: #ffc268;
   --glint: #fff0b9;
   --rim: #ff9d46;
-  --halo: #ff9d463d;
+  --halo: #ff9d461e;
 }
 :is(.plans h3, .account .current) :is(.nigel, .onyx) {
   color: var(--iris);

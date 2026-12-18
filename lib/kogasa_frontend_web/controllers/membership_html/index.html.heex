@@ -5,7 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Donate · Kogasatopia</title>
     <link rel="preload" as="image" href="/info/icons/backgrounds/tf2full.jpg" />
-    <link rel="stylesheet" href="/info/css/changes.css?v=f8f7969" />
+    <% currency_title = System.get_env("CURRENCY_TITLE", "Gems") %>
+    <% avatar = assigns[:steam_avatar] || "/images/donate/avatar.jpg" %>
+    <link rel="stylesheet" href="/info/css/changes.css?v=jade2" />
+    <link :for={file <- ~w(daniel.png loodie.jpg nigel.png onyx.png)} rel="preload" as="image" href={"/images/donate/" <> file} />
+    <link :if={currency_title == "Candy Canes"} rel="preload" as="image" href="/images/donate/candy_cane.png?v=7620f19d" />
+    <link rel="preload" as="image" href={avatar} referrerpolicy="no-referrer" />
     <style>
       body { background-color:var(--bg); line-height:1.35; }
       .weapons-nav,.page { max-width:1080px; }
@@ -63,7 +68,6 @@
     </style>
   </head>
   <body>
-    <% currency_title = System.get_env("CURRENCY_TITLE", "Gems") %>
     <% currency_label = if currency_title == "Candy Canes",
       do: Phoenix.HTML.raw(~s(<span class="candy-canes">Candy Canes</span>)),
       else: currency_title %>
@@ -91,7 +95,7 @@
                 <h2>My Membership</h2>
                 <small>SteamID64 {@steam}</small>
               </div>
-              <img src={assigns[:steam_avatar] || "/stats/assets/whaley-avatar.jpg"} alt="Steam avatar" width="64" height="64" referrerpolicy="no-referrer" />
+              <img src={avatar} alt="Steam avatar" width="64" height="64" referrerpolicy="no-referrer" />
             </div>
             <p :if={@returned} role="status">
               Checking payment with Stripe. Refresh in a moment if your status hasn't updated.
