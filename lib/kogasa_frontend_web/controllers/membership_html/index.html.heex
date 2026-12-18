@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <style>html { background:#2e2a24; }</style>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Donate · Kogasatopia</title>
     <link rel="preload" as="image" href="/info/icons/backgrounds/tf2full.jpg" />
@@ -67,7 +68,12 @@
         .price { font-size:1.2rem; }
         .preview { font-size:.95rem; }
       }
-      .donation-loading body { visibility:hidden; }
+      /* Keep the fixed wallpaper on the body, so it paints with the content. */
+      body { height:auto; min-height:100%; display:flow-root; }
+      .donation-loading body { opacity:0; visibility:hidden; }
+      @media (prefers-reduced-motion: no-preference) {
+        body { transition:opacity 160ms ease-out; }
+      }
     </style>
     <script>
       (() => {
