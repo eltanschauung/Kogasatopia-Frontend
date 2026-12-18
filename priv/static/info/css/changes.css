@@ -418,3 +418,47 @@ html.weapons-hats-ingame .btn-icon {
   width: 150px;
   height: 150px;
 }
+
+/* Membership title — Nigel's jade and Onyx's amber eyes. */
+.plans h3:has(.nigel + .onyx) {
+  color: #f7e9ce;
+  text-wrap: balance;
+  text-shadow: 0 2px 0 #090807;
+}
+:is(.plans h3, .account .current) .nigel {
+  --iris: #95edaa;
+  --glint: #e0ffca;
+  --rim: #53cc94;
+  --halo: #51d59938;
+}
+:is(.plans h3, .account .current) .onyx {
+  --iris: #ffc268;
+  --glint: #fff0b9;
+  --rim: #ff9d46;
+  --halo: #ff9d463d;
+}
+:is(.plans h3, .account .current) :is(.nigel, .onyx) {
+  color: var(--iris);
+  font-weight: 700;
+  text-shadow: none;
+  filter: drop-shadow(0 2px 0 #090807) drop-shadow(0 0 5px var(--halo));
+}
+.plans h3 :is(.nigel, .onyx) {
+  font-size: 1.18em;
+  letter-spacing: .035em;
+}
+@supports (background-clip: text) {
+  :is(.plans h3, .account .current) :is(.nigel, .onyx) {
+    background: linear-gradient(170deg, var(--glint) 15%, var(--iris) 52%, var(--rim) 85%);
+    background-clip: text;
+    color: transparent;
+  }
+}
+@media (forced-colors: active), print {
+  .plans h3:has(.nigel), :is(.plans h3, .account .current) :is(.nigel, .onyx) {
+    background: none;
+    color: CanvasText;
+    text-shadow: none;
+    filter: none;
+  }
+}
