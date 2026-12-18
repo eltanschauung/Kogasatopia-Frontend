@@ -7,6 +7,8 @@
     <link rel="preload" as="image" href="/info/icons/backgrounds/tf2full.jpg" />
     <% currency_title = System.get_env("CURRENCY_TITLE", "Gems") %>
     <% avatar = assigns[:steam_avatar] || "/images/donate/avatar.jpg" %>
+    <link rel="preload" as="font" type="font/ttf" href="/fonts/TF2Build.ttf" crossorigin="anonymous" />
+    <link rel="preload" as="font" type="font/ttf" href="/fonts/TF2Secondary.ttf" crossorigin="anonymous" />
     <link rel="stylesheet" href="/info/css/changes.css?v=jade2" />
     <link :for={file <- ~w(daniel.png loodie.jpg nigel.png onyx.png)} rel="preload" as="image" href={"/images/donate/" <> file} />
     <link :if={currency_title == "Candy Canes"} rel="preload" as="image" href="/images/donate/candy_cane.png?v=7620f19d" />
@@ -65,7 +67,33 @@
         .price { font-size:1.2rem; }
         .preview { font-size:.95rem; }
       }
+      .donation-loading body { visibility:hidden; }
     </style>
+    <script>
+      (() => {
+        if (!document.fonts || !HTMLImageElement.prototype.decode || !Promise.allSettled) return;
+        const root = document.documentElement;
+        const reveal = () => root.classList.remove("donation-loading");
+        const limit = setTimeout(reveal, 1800);
+        root.classList.add("donation-loading");
+        document.addEventListener("DOMContentLoaded", async () => {
+          try {
+            const background = new Image();
+            background.src = "/info/icons/backgrounds/tf2full.jpg";
+            await Promise.allSettled([
+              document.fonts.load('700 20px "TF2 Build"'),
+              document.fonts.load('400 16px "TF2 Secondary"'),
+              background.decode(),
+              ...Array.from(document.images, image => image.decode())
+            ]);
+            await document.fonts.ready;
+          } finally {
+            clearTimeout(limit);
+            reveal();
+          }
+        }, {once: true});
+      })();
+    </script>
   </head>
   <body>
     <% currency_label = if currency_title == "Candy Canes",
